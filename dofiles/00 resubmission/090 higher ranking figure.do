@@ -9,6 +9,9 @@ tempfile results
 postfile handle ///
     double cutoff adivasi_ppunderweight dalit_ppunderweight obc_ppunderweight ///
     using `results', replace
+	
+	
+global binvars agebin rural less_edu noboy group
 
 
 forvalues c = 100(-2)0 {
@@ -18,12 +21,15 @@ forvalues c = 100(-2)0 {
     qui { 
     
     use "$dataset", clear
+	
     
     local cutoff = `c'/100
     
     keep if pct_psu_higher <= `cutoff'
     
     do "dofiles/00 resubmission/040 reweighting"
+	
+
     }
     
     foreach group in 1 2 3 {
@@ -31,6 +37,7 @@ forvalues c = 100(-2)0 {
         qui {
         sum underweight if preg == 0 & group == `group' [aw=reweightingfxn]
         local b`group' = r(mean)
+		
         
         sum dropbin if group == `group'
         local pct_dropped = r(mean) * 100

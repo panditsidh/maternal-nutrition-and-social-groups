@@ -22,7 +22,7 @@ postfile `decompresults' ///
 eststo clear
 
 local outcome underweight
-local decompvars parity_bs wealth psu_od_besideshh_q4
+local decompvars parity_bs wealth wealth_od
 
 
 *------------------------------------------------------------
@@ -31,6 +31,8 @@ local decompvars parity_bs wealth psu_od_besideshh_q4
 foreach g in 1 2 3 {
 
     use "$dataset", clear
+	
+	egen wealth_od = group(wealth psu_od_besideshh_q4)
 
     global binvars agebin rural less_edu noboy group 
     do "dofiles/00 resubmission/040 reweighting"
@@ -59,6 +61,8 @@ post `decompresults' ///
 foreach decompvar in `decompvars' {
 
     use "$dataset", clear
+	
+	egen wealth_od = group(wealth psu_od_besideshh_q4)
 
     global binvars agebin rural less_edu noboy group `decompvar'
     do "dofiles/00 resubmission/040 reweighting"

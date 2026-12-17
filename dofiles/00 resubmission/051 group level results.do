@@ -34,6 +34,8 @@ foreach estimate_level in india group {
     }
     
     
+	
+	
     *--------------------------------------------------------
     * Compute point estimates
     *--------------------------------------------------------
@@ -41,6 +43,7 @@ foreach estimate_level in india group {
     use "$dataset", clear
     
     qui do "dofiles/00 resubmission/040 reweighting.do"
+
     
     levelsof `estimate_level', local(levels)
     

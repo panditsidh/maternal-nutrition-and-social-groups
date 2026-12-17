@@ -514,7 +514,7 @@ label var wealth_index "Wealth quintiles"
 gen bmi = v445 if v445!=9998 & v445!= 9999
 replace bmi = bmi/100
 
-gen underweight = bmi<18.5
+gen underweight = bmi<18.5 if !missing(bmi)
 gen overweight = bmi>25 
 gen obesity = bmi>30
 

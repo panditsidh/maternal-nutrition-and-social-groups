@@ -112,7 +112,6 @@ drop if _merge==2
 
 * via questionnaire: men should be measured if "household selected for state module" & age 15-54
 
-
 gen husband_not_home = v034==0
 gen state_module = shmweight!=0 if !missing(shmweight)
 gen husband_eligible_age = inrange(hb1, 15, 54)

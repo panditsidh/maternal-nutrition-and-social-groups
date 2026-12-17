@@ -8,9 +8,10 @@ capture drop bin counter dropbin zerobin pregweight nonpregweight transferpreg t
 
 drop if missing(preg)
 
-
 * generate bins for reweighting
 egen bin = group($binvars)
+
+
 gen counter=1
 
 
