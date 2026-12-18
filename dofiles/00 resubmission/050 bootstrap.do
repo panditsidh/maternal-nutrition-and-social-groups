@@ -36,7 +36,7 @@ forvalues chunk_start = 1(`chunk_size')`B' {
         str100      decompvar
         int         decompvarlevel
         int         grouplevel
-        double      underweight
+        double      underweight proportion
         using "`decomp_file'", replace;
 
     postfile `cutofflevel'
@@ -56,19 +56,21 @@ forvalues chunk_start = 1(`chunk_size')`B' {
             
             use "$dataset", clear
             
+			bsample, strata(strata) cluster(psu)
+
             *------------------------------------------------------------
             * Cutoff-level estimates
             *------------------------------------------------------------
-            foreach cutoff in 1 0.75 0.5 0.25 0.1 {
+            foreach cutoff of numlist 0(0.02)1 {
                 
                 preserve
                 
                 keep if pct_psu_higher <= `cutoff'
                 
-                replace strata = 3  if strata == 4
-                replace strata = 68 if strata == 67
+//                 replace strata = 3  if strata == 4
+//                 replace strata = 68 if strata == 67
                 
-                bsample, strata(strata) cluster(psu)
+//                 bsample, strata(strata) cluster(psu)
                 
                 global binvars agebin rural less_edu noboy group
                 
@@ -77,6 +79,7 @@ forvalues chunk_start = 1(`chunk_size')`B' {
                 foreach group in 1 2 3 {
                     
                     local underweight = .
+					
                     
                     sum underweight [aw=reweightingfxn] if preg==0 & group==`group'
                     if r(N) > 0 {
@@ -137,7 +140,7 @@ forvalues chunk_start = 1(`chunk_size')`B' {
             *------------------------------------------------------------
             * Decomposition-level estimates
             *------------------------------------------------------------
-            foreach estimate_level in v190 parity bs protein_q4 psu_od_besideshh_q4 {
+            foreach estimate_level in v190 parity bs parity_bs protein_q4 psu_od_besideshh_q4 {
                 
                 global binvars agebin rural less_edu noboy group `estimate_level'
                 
@@ -150,9 +153,11 @@ forvalues chunk_start = 1(`chunk_size')`B' {
                     foreach group of numlist 1/5 {
                         
                         local underweight = .
+						local proportion = .
                         
                         if "`level'" == "." {
                             sum underweight [aw=reweightingfxn] if preg==0 & group==`group'
+							local proportion = 1
                         }
                         else {
                             sum underweight [aw=reweightingfxn] if preg==0 & group==`group' & `estimate_level'==`level'
@@ -160,10 +165,15 @@ forvalues chunk_start = 1(`chunk_size')`B' {
                         
                         if r(N) > 0 {
                             local underweight = r(mean)
+							
+							if "`level'" != "." {
+							sum `estimate_level'`level' if preg==1 & group==`group' [aw=v005]
+							local proportion = r(mean)
+							}
                         }
                         
                         post `decomplevel' (`iteration') ("`estimate_level'") ///
-                            (`level') (`group') (`underweight')
+                            (`level') (`group') (`underweight') (`proportion')
                     }
                 }
             }

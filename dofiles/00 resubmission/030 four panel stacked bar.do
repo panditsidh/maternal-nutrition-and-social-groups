@@ -8,11 +8,11 @@ drop if group == 6 | group == .
 * distribution of reweighting predictors among pregnant women
 *------------------------------------------------------------
 
-local panels wealth_index psu_od_besideshh_q4 parity bs
+local panels wealth_index parity bs
 
 local title_wealth_index "A. Wealth quintiles"
-local title_parity "C. Parity"
-local title_bs "D. Time since last live birth"
+local title_parity "B. Parity"
+local title_bs "C. Time since last live birth"
 local title_psu_od_besideshh_q4 "B. Fraction of nearby (PSU) households" "that defecate in the open"
 
 
@@ -128,7 +128,7 @@ foreach panel of local panels {
 		local note_wealth_index "n=`sample_size' (3+ month married pregnant women)"
 		local note_parity "n=`sample_size' (3+ month married pregnant women)"
 		local note_psu_od_besideshh_q4 "n=`sample_size' (3+ month married pregnant women)"
-		local note_bs "n=`sample_size' (3+ month married pregnant women" "who have at least 1 live birth)"
+		local note_bs "n=`sample_size' (3+ month married pregnant women who have at least 1 live birth)"
 
         
         #delimit ;
@@ -161,9 +161,9 @@ foreach panel of local panels {
 *------------------------------------------------------------
 
 graph combine `graphlist', ///
-    cols(2) ///
-    xsize(10) ///
-    ysize(8) ///
+    cols(1) ///
+    xsize(6) ///
+    ysize(9) ///
     name(combined_reweighting_predictors, replace)
 
 graph export "`outfile'", replace as(pdf) name(combined_reweighting_predictors)

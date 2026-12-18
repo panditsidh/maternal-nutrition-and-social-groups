@@ -59,6 +59,13 @@ gen forward = group==4
 gen muslim = group==5
 gen allfivegroups = 1
 
+gen group1 = group==1
+gen group2 = group==2
+gen group3 = group==3
+gen group4 = group==4
+gen group5 = group==5
+
+
 
 ********************************* VARIABLES FROM HH RECODE *********************************
 
@@ -81,6 +88,10 @@ label variable psu_od_besideshh_q4 "Fraction of neighboring households that defe
 
 
 
+gen psu_od_besideshh_q41=psu_od_besideshh_q4==1
+gen psu_od_besideshh_q42=psu_od_besideshh_q4==2
+gen psu_od_besideshh_q43=psu_od_besideshh_q4==3
+gen psu_od_besideshh_q44=psu_od_besideshh_q4==4
 
 
 
@@ -268,6 +279,11 @@ label define noboylbl ///
     0 "has at least one boy child" 
 label values noboy noboylbl
 
+
+gen noboy0=noboy==0
+gen noboy1=noboy==1
+
+
 label variable noboy "Does not have boy child"
 
 
@@ -298,6 +314,10 @@ gen bs_below2 = bs==1
 gen bs_2to3 = bs==2
 gen bs_above3 = bs==3
 gen bs_noprior = parity<2
+
+gen bs1 = bs==1
+gen bs2 = bs==2
+gen bs3 = bs==3
 
 label define paritylbl ///
     1 "1 (no live births)" ///
@@ -374,74 +394,79 @@ gen age3049 = agebin==4
 
 
 
+gen agebin1=agebin==1
+gen agebin2=agebin==2
+gen agebin3=agebin==3
+gen agebin4=agebin==4
 
-*age
-gen agebin2 = .
-replace agebin2 = 1 if inrange(v012, 15, 19)     // Teens
-replace agebin2 = 2 if inrange(v012, 20, 24)     // Highest fertility
-replace agebin2 = 3 if inrange(v012, 25, 29)     // Lower fertility
-replace agebin2 = 4 if inrange(v012, 30, 34)     // Lowest fertility
-replace agebin2 = 5 if inrange(v012, 35, 49)     // Lowest fertility
-
-gen agebin3 = .
-replace agebin3 = 1 if inrange(v012, 15, 19)     // Teens
-replace agebin3 = 2 if inrange(v012, 20, 22)     // Highest fertility
-replace agebin3 = 3 if inrange(v012, 23, 25)     // Lower fertility
-replace agebin3 = 4 if inrange(v012, 26, 29)     // Lowest fertility
-replace agebin3 = 5 if inrange(v012, 30, 34)     // Lowest fertility
-replace agebin3 = 6 if inrange(v012, 35, 49)
-
-gen agebin4 = .
-replace agebin4 = 1 if inrange(v012, 15, 17)     // Teens
-replace agebin4 = 2 if inrange(v012, 18, 20)     // Highest fertility
-replace agebin4 = 3 if inrange(v012, 21, 23)     // Lower fertility
-replace agebin4 = 4 if inrange(v012, 24, 26)     // Lowest fertility
-replace agebin4 = 5 if inrange(v012, 27, 30)     // Lowest fertility
-replace agebin4 = 6 if inrange(v012, 31, 34)
-replace agebin4 = 7 if inrange(v012, 35, 49)
-
-
-
-
-gen agebin5 = .
-
-* young tail
-replace agebin5 = 1516 if inrange(v012,15,16)
-
-* single-year ages
-replace agebin5 = v012 if inrange(v012,17,39)
-
-* older tail
-replace agebin5 = 4049 if inrange(v012,40,49)
-
-label define agebin5 ///
-1516 "15-16" ///
-17 "17" ///
-18 "18" ///
-19 "19" ///
-20 "20" ///
-21 "21" ///
-22 "22" ///
-23 "23" ///
-24 "24" ///
-25 "25" ///
-26 "26" ///
-27 "27" ///
-28 "28" ///
-29 "29" ///
-30 "30" ///
-31 "31" ///
-32 "32" ///
-33 "33" ///
-34 "34" ///
-35 "35" ///
-36 "36" ///
-37 "37" ///
-38 "38" ///
-39 "39" ///
-4049 "40-49"
-
-label values agebin5 agebin5
+//
+// *age
+// gen agebin2 = .
+// replace agebin2 = 1 if inrange(v012, 15, 19)     // Teens
+// replace agebin2 = 2 if inrange(v012, 20, 24)     // Highest fertility
+// replace agebin2 = 3 if inrange(v012, 25, 29)     // Lower fertility
+// replace agebin2 = 4 if inrange(v012, 30, 34)     // Lowest fertility
+// replace agebin2 = 5 if inrange(v012, 35, 49)     // Lowest fertility
+//
+// gen agebin3 = .
+// replace agebin3 = 1 if inrange(v012, 15, 19)     // Teens
+// replace agebin3 = 2 if inrange(v012, 20, 22)     // Highest fertility
+// replace agebin3 = 3 if inrange(v012, 23, 25)     // Lower fertility
+// replace agebin3 = 4 if inrange(v012, 26, 29)     // Lowest fertility
+// replace agebin3 = 5 if inrange(v012, 30, 34)     // Lowest fertility
+// replace agebin3 = 6 if inrange(v012, 35, 49)
+//
+// gen agebin4 = .
+// replace agebin4 = 1 if inrange(v012, 15, 17)     // Teens
+// replace agebin4 = 2 if inrange(v012, 18, 20)     // Highest fertility
+// replace agebin4 = 3 if inrange(v012, 21, 23)     // Lower fertility
+// replace agebin4 = 4 if inrange(v012, 24, 26)     // Lowest fertility
+// replace agebin4 = 5 if inrange(v012, 27, 30)     // Lowest fertility
+// replace agebin4 = 6 if inrange(v012, 31, 34)
+// replace agebin4 = 7 if inrange(v012, 35, 49)
+//
+//
+//
+//
+// gen agebin5 = .
+//
+// * young tail
+// replace agebin5 = 1516 if inrange(v012,15,16)
+//
+// * single-year ages
+// replace agebin5 = v012 if inrange(v012,17,39)
+//
+// * older tail
+// replace agebin5 = 4049 if inrange(v012,40,49)
+//
+// label define agebin5 ///
+// 1516 "15-16" ///
+// 17 "17" ///
+// 18 "18" ///
+// 19 "19" ///
+// 20 "20" ///
+// 21 "21" ///
+// 22 "22" ///
+// 23 "23" ///
+// 24 "24" ///
+// 25 "25" ///
+// 26 "26" ///
+// 27 "27" ///
+// 28 "28" ///
+// 29 "29" ///
+// 30 "30" ///
+// 31 "31" ///
+// 32 "32" ///
+// 33 "33" ///
+// 34 "34" ///
+// 35 "35" ///
+// 36 "36" ///
+// 37 "37" ///
+// 38 "38" ///
+// 39 "39" ///
+// 4049 "40-49"
+//
+// label values agebin5 agebin5
 
 
 
@@ -453,6 +478,9 @@ label values agebin5 agebin5
 gen less_edu = inlist(v106,0,1)
 tab less_edu, m
 
+gen less_edu0 = less_edu==0
+gen less_edu1 = less_edu==1
+
 label define lessedulbl ///
     0 "secondary education or higher" ///
     1 "no education or primary only" 
@@ -462,6 +490,9 @@ label var less_edu "No education or primary only"
 * rural resident
 //it is not missing for any of the pregnant or nonpregnant women.
 gen rural = v025==2
+
+gen rural0 = rural==0
+gen rural1 = rural==1
 
 gen urban = rural==0
 tab rural, m
@@ -495,6 +526,13 @@ label var wealth "Wealth quartile"
 
 
 gen wealth_index = v190
+
+
+gen v1901 = v190==1
+gen v1902 = v190==2
+gen v1903 = v190==3
+gen v1904 = v190==4
+gen v1905 = v190==5
 
 label define wealth_indexlbl ///
     1 "Poorest" ///
@@ -618,16 +656,12 @@ label variable protein_q4 "Protein-rich food consumption intensity/diversity"
 
 
 
-gen protein_q4 = .
-
-replace protein_q4 = 1 if protein_weeklyplus_count <= 1
-replace protein_q4 = 2 if protein_weeklyplus_count >= 2 & protein_daily_count == 0
-replace protein_q4 = 3 if protein_daily_count == 1 
-replace protein_q4 = 4 if protein_daily_count >= 2 & protein_daily_count < .
 
 
-
-
+gen protein_q41=protein_q4==1
+gen protein_q42=protein_q4==2
+gen protein_q43=protein_q4==3
+gen protein_q44=protein_q4==4
 
 
 save "$dataset", replace
