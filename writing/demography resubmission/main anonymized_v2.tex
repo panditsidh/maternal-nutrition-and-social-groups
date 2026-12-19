@@ -466,8 +466,8 @@ Finally, this study highlights the value of representative, longitudinal monitor
     \small % shrink text
     \caption{: Decomposition of social group differences in the prevalence of prepregnancy underweight}
     % \setlength{\tabcolsep}{1pt}
-    \renewcommand{\arraystretch}{1.5}
-    {\input{tables/table2 kitagawa decomposition}}
+    \renewcommand{\arraystretch}{1.6}
+    {\input{tables/table2 kitagawa decomposition NEW}
     \label{tab:decomposition}
     \begin{tablenotes}
         \item NFHS-5 data.  The ``percentage point difference in prepregnancy underweight'' is computed by subtracting the prevalence of prepregnancy underweight (from Figure \ref{fig:mainresult}) of Forward caste Hindus from that of each marginalized group. The ``\% explained'' are computed using \cite{kitagawa1955components} decomposition.
@@ -757,13 +757,31 @@ Finally, this study highlights the value of representative, longitudinal monitor
 
 \newpage
 
+Figure \ref{fig:two_panel_protein} shows the distribution of pregnant women across four categories of protein-rich food consumption (Panel A) and estimates of prepregnancy underweight by protein consumption category and social group (Panel B). The NFHS asks women how frequently they consume different types of food (daily, weekly, occasionally, or never). We use information on the consumption of five protein-rich food categories: milk or curd, pulses or beans, eggs, fish, and chicken or meat. We construct a four-category variable based on the frequency and diversity of consumption of these foods: (1) consumption of at most one protein-rich food category at least weekly and none daily, (2) consumption of two or more categories weekly but none daily, (3) consumption of exactly one category daily, and (4) consumption of two or more categories daily. This variable provides only a coarse measure of women's protein intake because it does not collect information on the actual quantities and qualities of these foods consumed. 
+
 
 \begin{figure}[H]
     \centering
     \label{fig:two_panel_protein}
     \includegraphics[width=\textwidth]
     {figures/combined_protein_distribution_underweight.png}
-    \caption{: Distribution of protein category and prepregnancy underweight estimates at the interaction of protein category and social group}
+    \caption{: Distribution of frequency of protein consumption categories among pregnant women and estimates of prepregnancy underweight by protein consumption category and social group}
+    
+
+\end{figure}
+
+
+Figure \ref shows the distribution of pregnant women across quartiles of proportion of neighbors who defecate in the open (Panel A) and estimates of prepregnancy underweight by neighborhood open defecation quartile and social group (Panel B). To measure women's exposure to open defecation, we use data from the NFHS-5 household recode to compute the fraction of households in each woman's PSU that defecate in the open, excluding her own household. We divide women into four categories based on the survey-weighted quartiles of this measure: (1) no neighboring households defecate in the open, (2) between 4\% and 10\% of neighboring households defecate in the open, (3) between 10\% and 33.3\%, and (4) between 33.3\% and 100\%. This measure serves as a coarse measure for the local disease environment, as open defecation by other nearby households may expose women to fecal pathogens even if their own households use toilets \cite{geruso2018neighborhood}.
+
+
+\begin{figure}[H]
+    \centering
+    \label{fig:two_panel_sanitation}
+    \includegraphics[width=\textwidth]
+    {figures/combined_sanitation_distribution_underweight.pdf}
+    \caption{: Distribution of exposure to neighborhood open defecation 
+among pregnant women and estimates of prepregnancy underweight 
+by neighborhood open defecation quartile and social group}
     
 
 \end{figure}
@@ -784,7 +802,7 @@ Finally, this study highlights the value of representative, longitudinal monitor
     % \setlength{\tabcolsep}{1pt}
     \renewcommand{\arraystretch}{1.2}
     % {\input{tables/}}
-    {\input{tables/table2 kitagawa decomposition protein}}
+    {\input{tables/table2 kitagawa decomposition protein sanitation}}
 
     \begin{tablenotes}
         \item NFHS-5 data.  The ``percentage point difference in prepregnancy underweight'' is computed by subtracting the prevalence of prepregnancy underweight (from Figure \ref{fig:mainresult}) of Forward caste Hindus from that of each marginalized group. The ``\%s explained'' are computed using \cite{kitagawa1955components} decomposition. 
@@ -795,6 +813,10 @@ Finally, this study highlights the value of representative, longitudinal monitor
 
 \end{landscape}
 
+
+Figure \ref{fig:welathcutoffs} shows how mean household wealth among pregnant women varies as we progressively exclude women living near larger fractions of households that outrank them in caste. At each tick on the horizontal axis, the sample is restricted to women for whom this fraction is less than or equal to the value shown. 
+
+We construct a continuous measure of household wealth using principal component analysis (PCA). We use ten indicators of household wealth (access to electricity, ownership of a radio, television, refrigerator, bicycle, motorcycle or scooter, and car or truck) and whether the floor, walls, and roof of the dwelling are made of finished materials. We estimate the first principal component at the household level using all households in the NFHS-5 household recode with nonmissing values for these indicators. We then standardize the resulting scores to have a mean of zero and a standard deviation of one. We use household survey weights in both the estimation of the principal component and the standardization of the scores. Higher values of the index indicate greater household wealth.
 
 \begin{figure}[H]
     \centering
