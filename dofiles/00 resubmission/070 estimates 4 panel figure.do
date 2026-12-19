@@ -78,14 +78,16 @@ label define v190lbl ///
     2 "Poorer" ///
     3 "Middle" ///
     4 "Richer" ///
-	5 "Richest", replace
+    5 "Richest", replace
 
+/*
 capture label drop psu_od_besideshh_q4lbl
 label define psu_od_besideshh_q4lbl ///
     1 "Lowest quartile" ///
     2 "2nd quartile" ///
     3 "3rd quartile" ///
     4 "Highest quartile", replace
+*/
 
 capture label drop protein_q4lbl
 label define protein_q4lbl ///
@@ -93,32 +95,32 @@ label define protein_q4lbl ///
     2 "2nd protein quartile" ///
     3 "3rd protein quartile" ///
     4 "Highest protein quartile", replace
-	
 
+/*
 label define psu_od_besideshh_q4lbl ///
     1 "Q1: 0%" ///
     2 "Q2: 4% - 10%" ///
     3 "Q3: 10% - 33.3%" ///
     4 "Q4: > 33.3%", replace
+*/
 
-
-	
 *------------------------------------------------------------
 * Figure titles
 *------------------------------------------------------------
-local figtitle_bs                  "D. Time since last live birth"
-local figtitle_parity              "C. Parity"
-local figtitle_protein_q4          "Protein consumption"
-local figtitle_psu_od_besideshh_q4 "B. Fraction of nearby (PSU) households" "that defecate in the open (quartiles)"
-local figtitle_v190              "A. Wealth quintile"
+local figtitle_v190               "A. Wealth quintile"
+local figtitle_parity             "B. Parity"
+local figtitle_bs                 "C. Time since last live birth"
+local figtitle_protein_q4         "Protein consumption"
+
+* local figtitle_psu_od_besideshh_q4 "B. Fraction of nearby (PSU) households" "that defecate in the open (quartiles)"
 
 *------------------------------------------------------------
 * Decomposition variables to graph
 * Add/remove/order variables here
 *------------------------------------------------------------
-local overvars bs parity protein_q4 psu_od_besideshh_q4 v190
+* local overvars bs parity protein_q4 psu_od_besideshh_q4 v190
 
-
+local overvars v190 parity bs protein_q4
 
 *------------------------------------------------------------
 * Graph aesthetics
@@ -258,12 +260,14 @@ foreach dv of local overvars {
         * Single graph
         *------------------------------------------------------------
         local gname "underweight_`dv'"
-		
-		local xscaleopt "xscale(range(`xmin' `xmax'))"
 
-		if "`dv'" == "psu_od_besideshh_q4" {
-			local xscaleopt "xscale(reverse range(`xmin' `xmax'))"
-		}
+        local xscaleopt "xscale(range(`xmin' `xmax'))"
+
+        /*
+        if "`dv'" == "psu_od_besideshh_q4" {
+            local xscaleopt "xscale(reverse range(`xmin' `xmax'))"
+        }
+        */
 
         twoway `plots', ///
             xlabel(`xlabels', angle(45) labsize(vsmall) nogrid) ///
@@ -285,18 +289,21 @@ foreach dv of local overvars {
     restore
 }
 
+*------------------------------------------------------------
+* Combine three main panels vertically
+*------------------------------------------------------------
 
+* Sanitation panel excluded: underweight_psu_od_besideshh_q4
 
 graph combine ///
-	underweight_v190 ///
-	underweight_psu_od_besideshh_q4 ///
+    underweight_v190 ///
     underweight_parity ///
     underweight_bs, ///
-    cols(2) ///
-    xsize(10) ///
-    ysize(8) ///
+    cols(1) ///
+    xsize(6) ///
+    ysize(9) ///
     graphregion(color(white)) ///
-    name(combined_underweight_4panel, replace)
+    name(combined_underweight_3panel, replace)
 
-graph export "figures/combined_underweight_4panel.pdf", ///
-    replace as(pdf) 
+graph export "figures/combined_underweight_3panel.pdf", ///
+    replace as(pdf)

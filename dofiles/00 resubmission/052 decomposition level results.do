@@ -17,7 +17,7 @@ postfile handle ///
     using `results', replace
 
 
-foreach decompvar in v190 parity bs protein_q4 psu_od_besideshh_q4 {
+foreach decompvar in v190 parity bs parity_bs protein_q4 psu_od_besideshh_q4 {
     
     *--------------------------------------------------------
     * Reweighting bins include group and decomposition variable

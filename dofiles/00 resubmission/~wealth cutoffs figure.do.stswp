@@ -3,6 +3,10 @@ set more off
 
 use "$dataset", clear
 
+cap mkdir "data/results"
+cap mkdir "figures"
+
+
 /********************************************************************
 WEALTH PCA
 
@@ -99,72 +103,215 @@ tabstat wealth_pca if preg==1 [aw=v005], ///
 
 
 /********************************************************************
-MEAN HOUSEHOLD WEALTH ACROSS LOCAL CASTE RANK CUTOFFS
+SURVEY DESIGN
 ********************************************************************/
 
-cap mkdir "data/results"
+svyset psu [pweight=v005], ///
+    strata(strata) singleunit(centered)
+
+
+/********************************************************************
+MEAN HOUSEHOLD WEALTH ACROSS LOCAL CASTE RANK CUTOFFS
+
+Direct survey-weighted estimates among pregnant women.
+
+95% confidence intervals calculated using Taylor linearization,
+accounting for clustering and stratification.
+
+PCA loadings and standardization are treated as fixed.
+********************************************************************/
 
 tempname cutofflevel
 
-postfile `cutofflevel' double cutoff int group double wealth ///
+postfile `cutofflevel' ///
+    double cutoff ///
+    int group ///
+    double wealth wealth_se wealth_ll wealth_ul ///
     using "data/results/wealth_cutoff_estimates.dta", replace
 
-foreach cutoff of numlist 0(0.02)1 {
 
-    preserve
+capture drop subpop_wealth
 
-    keep if pct_psu_higher <= `cutoff' | group==4
+gen byte subpop_wealth = 0
 
-    foreach group of numlist 1/4 {
 
-        local wealth = .
+*------------------------------------------------------------*
+* Forward caste reference estimate
+* Calculated once because it does not vary across cutoffs
+*------------------------------------------------------------*
 
-        qui sum wealth_pca [aw=v005] ///
-            if preg==1 & group==`group'
+replace subpop_wealth = ///
+    (preg==1 & group==4 & !missing(wealth_pca))
 
-        if r(N)>0 {
-            local wealth = r(mean)
-        }
+quietly svy, subpop(subpop_wealth): mean wealth_pca
 
-        post `cutofflevel' (`cutoff') (`group') (`wealth')
+local forward_wealth = _b[wealth_pca]
+local forward_se = _se[wealth_pca]
+
+local critical = invttail(e(df_r),0.025)
+
+local forward_ll = ///
+    `forward_wealth' - `critical'*`forward_se'
+
+local forward_ul = ///
+    `forward_wealth' + `critical'*`forward_se'
+
+
+*------------------------------------------------------------*
+* Adivasi, Dalit, and OBC estimates at each cutoff
+*------------------------------------------------------------*
+
+forvalues c = 0(2)100 {
+
+    local cutoff = `c'/100
+
+    di as text "Cutoff: `cutoff'"
+
+    foreach g of numlist 1/3 {
+
+        quietly replace subpop_wealth = ///
+            (preg==1 & group==`g' ///
+            & pct_psu_higher<=`cutoff' ///
+            & !missing(wealth_pca))
+
+        quietly svy, subpop(subpop_wealth): mean wealth_pca
+
+        local wealth = _b[wealth_pca]
+        local wealth_se = _se[wealth_pca]
+
+        local critical = invttail(e(df_r),0.025)
+
+        local wealth_ll = ///
+            `wealth' - `critical'*`wealth_se'
+
+        local wealth_ul = ///
+            `wealth' + `critical'*`wealth_se'
+
+        post `cutofflevel' ///
+            (`cutoff') ///
+            (`g') ///
+            (`wealth') ///
+            (`wealth_se') ///
+            (`wealth_ll') ///
+            (`wealth_ul')
+
     }
 
-    restore
+    * Forward caste reference
+
+    post `cutofflevel' ///
+        (`cutoff') ///
+        (4) ///
+        (`forward_wealth') ///
+        (`forward_se') ///
+        (`forward_ll') ///
+        (`forward_ul')
+
 }
 
 postclose `cutofflevel'
 
 
 /********************************************************************
-FIGURE
+CHECK RESULTS
 ********************************************************************/
 
 use "data/results/wealth_cutoff_estimates.dta", clear
 
+isid cutoff group
+
+assert _N==51*4
+
+assert !missing(wealth, wealth_se, wealth_ll, wealth_ul)
+
+assert wealth_ll<=wealth
+assert wealth_ul>=wealth
+
+sort cutoff group
+
+list cutoff group wealth wealth_se wealth_ll wealth_ul ///
+    if inlist(round(cutoff*100),0,10,20,50,100), ///
+    sepby(cutoff) noobs
+
+
+/********************************************************************
+FIGURE
+********************************************************************/
+
 #delimit ;
 
 twoway
+
+    /* Confidence bands */
+
+    (rarea wealth_ul wealth_ll cutoff if group==1,
+        sort color(gs14))
+
+    (rarea wealth_ul wealth_ll cutoff if group==2,
+        sort color(gs14))
+
+    (rarea wealth_ul wealth_ll cutoff if group==3,
+        sort color(gs14))
+
+    (rarea wealth_ul wealth_ll cutoff if group==4,
+        sort color(gs14))
+
+
+    /* Point estimates */
+
     (line wealth cutoff if group==1,
         sort lcolor(navy) lwidth(medthick))
+
     (line wealth cutoff if group==2,
         sort lcolor(maroon) lwidth(medthick))
-    (line wealth cutoff if group==3,
-        sort lcolor(forest_green) lwidth(medthick))
-    (line wealth cutoff if group==4,
-        sort lcolor(black) lpattern(dash)),
 
-    xscale(reverse)
-    xlabel(0(0.2)1)
-    ylabel(, angle(horizontal))
+    (line wealth cutoff if group==3,
+        sort lcolor(green) lwidth(medthick))
+
+    (line wealth cutoff if group==4,
+        sort lcolor(gs8) lpattern(dash) lwidth(thin)),
+
+    xscale(reverse range(0 1))
+
+    xtick(0(0.02)1, tlength(tiny))
+
+    xlabel(0(0.1)1,
+        angle(0) labsize(vsmall) tlength(vsmall))
+
+    ylabel(, angle(horizontal) labsize(vsmall))
+
     yline(0, lcolor(gs12) lpattern(shortdash))
-    xtitle("Fraction of nearby households ranked higher in caste")
+
+    xtitle("Maximum fraction of nearby households"
+           "ranked higher in caste than the woman")
+
     ytitle("Mean household wealth (z-score)")
-    legend(order(1 "Adivasi" 2 "Dalit" 3 "OBC" 4 "Forward")
-        rows(1) position(6))
+
+    legend(order(5 "Adivasi"
+                 6 "Dalit"
+                 7 "OBC"
+                 8 "Forward caste")
+        rows(1) position(6) size(small))
+
     graphregion(color(white))
+
+    note("Shaded areas indicate pointwise 95% confidence intervals"
+         "accounting for survey clustering and stratification.",
+         size(vsmall))
+
     name(wealth_cutoffs, replace)
+
 ;
 
 #delimit cr
 
-graph export "figures/wealth_cutoffs.pdf", replace
+
+/********************************************************************
+SAVE AND EXPORT
+********************************************************************/
+
+graph save wealth_cutoffs ///
+    "figures/wealth_cutoffs.gph", replace
+
+graph export "figures/wealth_cutoffs.pdf", ///
+    name(wealth_cutoffs) replace

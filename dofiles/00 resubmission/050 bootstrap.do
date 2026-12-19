@@ -92,12 +92,7 @@ forvalues chunk_start = 1(`chunk_size')`B' {
                 restore
             }
             
-            
-            *------------------------------------------------------------
-            * Full-sample bootstrap for main/decomp estimates
-            *------------------------------------------------------------
-            bsample, strata(strata) cluster(psu)
-            
+        
             
             *------------------------------------------------------------
             * India and group-level estimates
