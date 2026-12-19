@@ -7,105 +7,6 @@ cap mkdir "data/results"
 cap mkdir "figures"
 
 
-/********************************************************************
-WEALTH PCA
-
-Estimated using one observation per household in the full dataset.
-Standardized using the household-level distribution.
-Higher wealth_pca = richer.
-********************************************************************/
-
-capture drop wealth_pca wealth_tmp hh_tag_wealth
-capture drop floor_finished wall_finished roof_finished
-
-*------------------------------------------------------------*
-* 1. Clean durable assets
-*------------------------------------------------------------*
-
-foreach v in v119 v120 v121 v122 v123 v124 v125 {
-    replace `v' = . if !inlist(`v',0,1)
-}
-
-*------------------------------------------------------------*
-* 2. Housing materials
-*------------------------------------------------------------*
-
-gen byte floor_finished = ///
-    inrange(v127,30,39) if v127<96
-
-gen byte wall_finished = ///
-    inrange(v128,30,39) if v128<96
-
-gen byte roof_finished = ///
-    inrange(v129,30,39) if v129<96
-
-*------------------------------------------------------------*
-* 3. Variables used in PCA
-*------------------------------------------------------------*
-
-local wealthvars ///
-    v119 ///
-    v120 ///
-    v121 ///
-    v122 ///
-    v123 ///
-    v124 ///
-    v125 ///
-    floor_finished ///
-    wall_finished ///
-    roof_finished
-
-*------------------------------------------------------------*
-* 4. One observation per household
-*------------------------------------------------------------*
-
-bysort v001 v002: gen byte hh_tag_wealth = (_n==1)
-
-*------------------------------------------------------------*
-* 5. Estimate PCA
-*------------------------------------------------------------*
-
-pca `wealthvars' if hh_tag_wealth==1, components(1)
-
-predict double wealth_tmp, score
-
-* Orient score so higher = richer
-
-qui correlate wealth_tmp v122 if hh_tag_wealth==1
-
-matrix C = r(C)
-
-if C[1,2]<0 {
-    replace wealth_tmp = -wealth_tmp
-}
-
-* Standardize using household-level distribution
-
-qui sum wealth_tmp if hh_tag_wealth==1
-
-gen double wealth_pca = ///
-    (wealth_tmp-r(mean))/r(sd)
-
-label variable wealth_pca ///
-    "Standardized household asset wealth PCA score"
-
-*------------------------------------------------------------*
-* 6. Checks
-*------------------------------------------------------------*
-
-tabstat wealth_pca if hh_tag_wealth==1, ///
-    stat(n mean sd p10 p25 p50 p75 p90)
-
-corr wealth_pca v190 if hh_tag_wealth==1
-
-tabstat wealth_pca if preg==1 [aw=v005], ///
-    by(group) stat(n mean sd)
-
-
-/********************************************************************
-SURVEY DESIGN
-********************************************************************/
-
 svyset psu [pweight=v005], ///
     strata(strata) singleunit(centered)
 
@@ -121,7 +22,7 @@ accounting for clustering and stratification.
 PCA loadings and standardization are treated as fixed.
 ********************************************************************/
 
-tempname cutofflevel
+tempname cutofflevel results
 
 postfile `cutofflevel' ///
     double cutoff ///
@@ -143,18 +44,14 @@ gen byte subpop_wealth = 0
 replace subpop_wealth = ///
     (preg==1 & group==4 & !missing(wealth_pca))
 
-quietly svy, subpop(subpop_wealth): mean wealth_pca
+svy, subpop(subpop_wealth): mean wealth_pca, level(95)
 
-local forward_wealth = _b[wealth_pca]
-local forward_se = _se[wealth_pca]
+matrix `results' = r(table)
 
-local critical = invttail(e(df_r),0.025)
-
-local forward_ll = ///
-    `forward_wealth' - `critical'*`forward_se'
-
-local forward_ul = ///
-    `forward_wealth' + `critical'*`forward_se'
+local forward_wealth = `results'[1,1]
+local forward_se     = `results'[2,1]
+local forward_ll     = `results'[5,1]
+local forward_ul     = `results'[6,1]
 
 
 *------------------------------------------------------------*
@@ -174,18 +71,15 @@ forvalues c = 0(2)100 {
             & pct_psu_higher<=`cutoff' ///
             & !missing(wealth_pca))
 
-        quietly svy, subpop(subpop_wealth): mean wealth_pca
+        quietly svy, subpop(subpop_wealth): ///
+            mean wealth_pca, level(95)
 
-        local wealth = _b[wealth_pca]
-        local wealth_se = _se[wealth_pca]
+        matrix `results' = r(table)
 
-        local critical = invttail(e(df_r),0.025)
-
-        local wealth_ll = ///
-            `wealth' - `critical'*`wealth_se'
-
-        local wealth_ul = ///
-            `wealth' + `critical'*`wealth_se'
+        local wealth    = `results'[1,1]
+        local wealth_se = `results'[2,1]
+        local wealth_ll = `results'[5,1]
+        local wealth_ul = `results'[6,1]
 
         post `cutofflevel' ///
             (`cutoff') ///

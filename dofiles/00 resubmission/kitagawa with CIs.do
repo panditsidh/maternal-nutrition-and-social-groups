@@ -38,7 +38,7 @@ append using `grouppoints'
 reshape wide mean, i(iteration) j(level)
 
 isid iteration
-assert _N==801
+assert _N==1001
 
 save `groupdata'
 
@@ -139,7 +139,7 @@ foreach d of local decompvars {
 
         merge 1:1 iteration using `groupdata',  assert(match) nogen
 
-        assert _N==801
+        assert _N==1001
 
         * Overall gap in percentage points
 
@@ -205,7 +205,7 @@ use `results', clear
 sort decompvar grouplevel iteration
 
 isid iteration decompvar grouplevel
-assert _N==801*2*3
+assert _N==1001*2*3
 
 save "data/results/kitagawa_iterations.dta", replace
 

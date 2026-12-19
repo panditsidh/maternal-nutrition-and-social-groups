@@ -546,6 +546,130 @@ label var wealth_index "Wealth quintiles"
 
 
 
+/********************************************************************
+WEALTH PCA
+
+Estimated using the full NFHS-5 household recode.
+Weighted using household survey weights (hv005).
+Standardized using the weighted household-level distribution.
+Merged into the individual-level analytic dataset.
+Higher wealth_pca = richer.
+********************************************************************/
+
+capture drop wealth_pca wealth_tmp hh_tag_wealth
+capture drop floor_finished wall_finished roof_finished
+
+tempfile household_wealth
+
+preserve
+
+*------------------------------------------------------------*
+* 1. Load household recode
+*------------------------------------------------------------*
+
+use hv001 hv002 hv005 hv015 hv206-hv215 ///
+    using "$nfhs5hr", clear
+
+keep if hv015==1
+keep if hv005>0 & !missing(hv005)
+
+isid hv001 hv002
+
+*------------------------------------------------------------*
+* 2. Clean electricity and durable asset indicators
+*------------------------------------------------------------*
+
+foreach v in hv206 hv207 hv208 hv209 hv210 hv211 hv212 {
+    replace `v' = . if !inlist(`v',0,1)
+}
+
+*------------------------------------------------------------*
+* 3. Housing materials
+*------------------------------------------------------------*
+
+gen byte floor_finished = ///
+    inrange(hv213,30,39) if hv213<96
+
+gen byte wall_finished = ///
+    inrange(hv214,30,39) if hv214<96
+
+gen byte roof_finished = ///
+    inrange(hv215,30,39) if hv215<96
+
+*------------------------------------------------------------*
+* 4. Variables used in PCA
+*------------------------------------------------------------*
+
+local wealthvars ///
+    hv206 ///
+    hv207 ///
+    hv208 ///
+    hv209 ///
+    hv210 ///
+    hv211 ///
+    hv212 ///
+    floor_finished ///
+    wall_finished ///
+    roof_finished
+
+*------------------------------------------------------------*
+* 5. Estimate weighted PCA
+*------------------------------------------------------------*
+
+pca `wealthvars' [aw=hv005], components(1)
+
+predict double wealth_tmp, score
+
+*------------------------------------------------------------*
+* 6. Standardize using weighted household-level distribution
+*------------------------------------------------------------*
+
+qui sum wealth_tmp [aw=hv005]
+
+gen double wealth_pca = ///
+    (wealth_tmp-r(mean))/r(sd)
+
+label variable wealth_pca ///
+    "Standardized household asset wealth PCA score"
+
+* Verify standardization
+
+sum wealth_pca [aw=hv005]
+
+*------------------------------------------------------------*
+* 7. Prepare household-level dataset for merge
+*------------------------------------------------------------*
+
+keep hv001 hv002 wealth_pca
+
+rename hv001 v001
+rename hv002 v002
+
+isid v001 v002
+
+save `household_wealth', replace
+
+restore
+
+*------------------------------------------------------------*
+* 8. Merge wealth scores into individual-level dataset
+*------------------------------------------------------------*
+
+merge m:1 v001 v002 using `household_wealth', ///
+    keep(master match)
+
+tab _merge
+
+assert _merge==3
+
+drop _merge
+
+* Check missing wealth scores
+
+count if missing(wealth_pca)
+
+sum wealth_pca [aw=v005] if preg==1
+
 **************************** OUTCOME ************************************
 
 //Our outcome variable is "underweight," defined as having a BMI less than 18.5.
