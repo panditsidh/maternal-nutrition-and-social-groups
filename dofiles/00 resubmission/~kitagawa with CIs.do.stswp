@@ -1,7 +1,7 @@
 do "$paths"
 set more off
 
-local decompvars parity_bs v190 psu_od_besideshh_q4
+local decompvars parity_bs v190
 
 tempfile groupdata decompdata results
 
@@ -205,7 +205,7 @@ use `results', clear
 sort decompvar grouplevel iteration
 
 isid iteration decompvar grouplevel
-assert _N==801*3*3
+assert _N==801*2*3
 
 save "data/results/kitagawa_iterations.dta", replace
 
@@ -268,7 +268,7 @@ drop if component=="gap" & decompvar!="parity_bs"
 tab n_bootstrap
 
 list decompvar grouplevel component n_bootstrap ///
-    if n_bootstrap<1000, noobs
+    if n_bootstrap<800, noobs
 
 assert !missing(point_estimate,ci_ll,ci_ul)
 
@@ -316,33 +316,17 @@ replace rowlabel = "pp difference across wealth quintile" if order==8
 replace rowlabel = "\% explained by wealth" if order==9
 
 
-* Panel C: Open defecation
-
-replace order = 11 if decompvar=="psu_od_besideshh_q4" & component=="within"
-replace order = 12 if decompvar=="psu_od_besideshh_q4" & component=="between"
-replace order = 13 if decompvar=="psu_od_besideshh_q4" & component=="pct"
-
-replace rowlabel = ///
-    "pp difference within quartile of share of nearby households that defecate in the open" ///
-    if order==11
-
-replace rowlabel = ///
-    "pp difference across quartile of share of nearby households that defecate in the open" ///
-    if order==12
-
-replace rowlabel = "\% explained by PSU open defecation" if order==13
-
-
 * Format point estimates and confidence intervals
 
-gen str120 value = ///
-    "\shortstack[c]{" ///
-    + strtrim(string(point_estimate,"%9.1f")) ///
-    + " " + char(92) + char(92) + "[2pt] {\footnotesize [" ///
-    + strtrim(string(ci_ll,"%9.1f")) ///
-    + ", " + strtrim(string(ci_ul,"%9.1f")) ///
-    + "]}}"
+gen str80 value = strtrim(string(point_estimate,"%9.1f"))
 
+expand 2, gen(cirow)
+
+replace value = "{\footnotesize [" + strtrim(string(ci_ll,"%9.1f")) ///
+    + ", " + strtrim(string(ci_ul,"%9.1f")) + "]}" if cirow
+
+replace order = order+.25 if cirow
+replace rowlabel = "" if cirow
 
 keep order rowlabel grouplevel value
 
@@ -356,11 +340,10 @@ rename value3 obc
 * Add panel headers
 
 local N = _N
-set obs `=`N'+3'
+set obs `=`N'+2'
 
 replace order = 2  in `=`N'+1'
 replace order = 6  in `=`N'+2'
-replace order = 10 in `=`N'+3'
 
 replace rowlabel = ///
     "\textbf{Panel A: Decomposition by 10 parity + birthspacing}" ///
@@ -370,21 +353,16 @@ replace rowlabel = ///
     "\textbf{Panel B: Decomposition by wealth}" ///
     if order==6
 
-replace rowlabel = ///
-    "\textbf{Panel C: Decomposition by local open defecation prevalence}" ///
-    if order==10
-
-
 * Add blank rows before panel headers
 
-expand 2 if inlist(order,2,6,10), gen(blankrow)
+expand 2 if inlist(order,2,6), gen(blankrow)
 
 replace order = order-.5 if blankrow
 replace rowlabel = "" if blankrow
 
 sort order
 
-keep rowlabel adivasi dalit obc
+keep order rowlabel adivasi dalit obc
 
 list rowlabel adivasi dalit obc, noobs clean
 
@@ -393,25 +371,26 @@ list rowlabel adivasi dalit obc, noobs clean
 * 6. Export LaTeX table
 *============================================================
 
-#delimit ;
+* Write explicit row endings to control spacing after CI rows.
+tempname tex
+file open `tex' using "tables/table2 kitagawa decomposition NEW.tex", write text replace
 
-listtex rowlabel adivasi dalit obc
-    using "tables/table2 kitagawa decomposition NEW.tex",
-    replace
-    rstyle(tabular)
-    head(
-        "\begingroup"
-        "\renewcommand{\arraystretch}{1.3}"
-        "\begin{tabular}{lccc}"
-        "\toprule"
-        " & Adivasi-Forward & Dalit-Forward & OBC-Forward \\"
-        "\midrule"
-    )
-    foot(
-        "\bottomrule"
-        "\end{tabular}"
-        "\endgroup"
-    )
-;
+file write `tex' "\begin{tabular}{lccc}" _n
+file write `tex' "\toprule" _n
+file write `tex' " & Adivasi-Forward & Dalit-Forward & OBC-Forward " _char(92) _char(92) _n
+file write `tex' "\midrule" _n
 
-#delimit cr
+forvalues i = 1/`=_N' {
+    file write `tex' (rowlabel[`i']) " & " (adivasi[`i']) " & " ///
+        (dalit[`i']) " & " (obc[`i']) " " _char(92) _char(92)
+
+    if mod(order[`i'],1)==.25 {
+        file write `tex' "[6pt]"
+    }
+
+    file write `tex' _n
+}
+
+file write `tex' "\bottomrule" _n
+file write `tex' "\end{tabular}" _n
+file close `tex'
