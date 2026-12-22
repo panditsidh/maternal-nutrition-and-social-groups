@@ -25,7 +25,7 @@ PANEL A: PREPREGNANCY UNDERWEIGHT
 * Load cutoff-level point estimates and confidence intervals
 *------------------------------------------------------------*
 
-use "data/results/cutofflevel_results_with_ci.dta", clear
+use "data/results/cutofflevel_results_with_ci_all51.dta", clear
 
 keep if inlist(group,1,2,3)
 
@@ -123,17 +123,19 @@ twoway
 
     /* Confidence bands */
 
+    /* Confidence bands */
+
     (rarea adivasi_ci_ul adivasi_ci_ll cutoff,
-        sort color(gs14))
+        sort fcolor(gs14%60) lcolor(gs11) lwidth(vthin))
 
     (rarea dalit_ci_ul dalit_ci_ll cutoff,
-        sort color(gs14))
+        sort fcolor(gs14%60) lcolor(gs11) lwidth(vthin))
 
     (rarea obc_ci_ul obc_ci_ll cutoff,
-        sort color(gs14))
+        sort fcolor(gs14%60) lcolor(gs11) lwidth(vthin))
 
     (rarea forward_ci_ul forward_ci_ll cutoff,
-        sort color(gs14))
+        sort fcolor(gs14%60) lcolor(gs11) lwidth(vthin))
 
 
     /* Point estimates */
