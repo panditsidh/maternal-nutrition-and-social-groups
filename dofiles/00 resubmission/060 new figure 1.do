@@ -23,7 +23,7 @@ do "$paths"
 *------------------------------------------------------------
 
 
-local outfile "figures/figure1 prepregnancy underweight by social group NEW.png"
+local outfile "figures/figure1 prepregnancy underweight by social group NEW.pdf"
 
 
 *------------------------------------------------------------
