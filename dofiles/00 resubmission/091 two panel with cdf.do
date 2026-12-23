@@ -71,7 +71,7 @@ twoway ///
     ylabel(0(20)100, angle(0) labsize(vsmall) grid) ///
     xtitle("Fraction of nearby households" "ranked higher in caste than the woman") ///
     ytitle("Cumulative share" "of pregnant women (%)") ///
-    title("B. Distribution of share of nearby households" "that are higher ranking in caste", size(medlarge)) ///
+    title("A. Distribution of share of nearby households" "that are higher ranking in caste", size(medlarge)) ///
     legend(order(1 "Adivasi" 2 "Dalit" 3 "OBC") ///
            rows(1) position(6) size(small)) ///
     graphregion(color(white)) ///
@@ -89,12 +89,12 @@ graph use "figures/ppu_cutoff_line.gph", name(ppu_cutoff_line, replace)
 graph use "figures/cdf_psu_higher.gph", name(cdf_psu_higher, replace)
 
 graph combine ///
-    ppu_cutoff_line ///
-    cdf_psu_higher, ///
+    cdf_psu_higher ///
+    ppu_cutoff_line, ///
     cols(1) ///
     xsize(7.5) ///
     ysize(10) ///
-    graphregion(color(white)) note("Nearby households refer to those in the woman's primary sampling unit. Households are determined" "as higher ranking than Adivasi or Dalit women if their household head is OBC or Forward caste." "Households are determined as higher ranking than OBC women if their household head is forward caste.", size(vsmall)) ///
+    graphregion(color(white)) note("Nearby households refer to those in the woman's primary sampling unit. Households are determined" "as higher ranking than Adivasi or Dalit women if their household head is OBC or Forward caste." "Households are determined as higher ranking than OBC women if their household head is Forward caste.", size(vsmall)) ///
     name(combined_cutoff_cdf, replace)
 
 graph export "figures/combined_cutoff_cdf.pdf", as(pdf) replace

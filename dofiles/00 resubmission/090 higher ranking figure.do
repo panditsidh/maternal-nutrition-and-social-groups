@@ -80,7 +80,7 @@ rename pp_ul3 obc_ci_ul
 
 tempfile panel_a_data
 
-save `panel_a_data', replace
+save `panel_a_data', replace 
 
 
 *------------------------------------------------------------*
@@ -161,7 +161,7 @@ twoway
 
     ylabel(, angle(0) labsize(vsmall))
 
-    title("A. Prepregnancy underweight at different"
+    title("B. Prepregnancy underweight at different"
           "levels of local caste composition",
           size(medlarge))
 

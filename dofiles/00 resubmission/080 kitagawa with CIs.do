@@ -9,7 +9,7 @@ tempfile groupdata decompdata results
 * 1. Prepare overall group estimates
 *============================================================
 
-use "data/results/bootstrap_grouplevel_all_800.dta", clear
+use "data/results/bootstrap_grouplevel_all.dta", clear
 
 keep if estimate_level=="group" & inrange(level,1,4)
 keep iteration level underweight
@@ -47,7 +47,7 @@ save `groupdata'
 * 2. Prepare decomposition inputs
 *============================================================
 
-use "data/results/bootstrap_decomplevel_all_800.dta", clear
+use "data/results/bootstrap_decomplevel_all.dta", clear
 
 keep if inrange(grouplevel,1,4)
 drop if missing(decompvarlevel)

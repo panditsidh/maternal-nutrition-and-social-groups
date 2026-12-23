@@ -9,7 +9,7 @@ tempfile groupdata decompdata results
 * 1. Prepare overall group estimates
 *============================================================
 
-use "data/results/bootstrap_grouplevel_all_800.dta", clear
+use "data/results/bootstrap_grouplevel_all.dta", clear
 
 keep if estimate_level=="group" & inrange(level,1,4)
 keep iteration level underweight
@@ -47,7 +47,7 @@ save `groupdata'
 * 2. Prepare decomposition inputs
 *============================================================
 
-use "data/results/bootstrap_decomplevel_all_800.dta", clear
+use "data/results/bootstrap_decomplevel_all.dta", clear
 
 keep if inrange(grouplevel,1,4)
 drop if missing(decompvarlevel)
@@ -346,7 +346,7 @@ replace order = 2  in `=`N'+1'
 replace order = 6  in `=`N'+2'
 
 replace rowlabel = ///
-    "\textbf{Panel A: Decomposition by 10 parity + birthspacing}" ///
+    "\textbf{Panel A: Decomposition by parity + birth spacing}" ///
     if order==2
 
 replace rowlabel = ///
